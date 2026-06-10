@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Age Counter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: #eceff1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 0 40px;
+    }
+
+    /* ── Page header ── */
+    .page-header {
+      width: 100%;
+      background: linear-gradient(135deg, #283593 0%, #1565c0 100%);
+      color: #fff;
+      text-align: center;
+      padding: 40px 24px 36px;
+      margin-bottom: 32px;
+    }
+    .page-header h1 {
+      font-size: 32px;
+      font-weight: 300;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    .page-header p {
+      font-size: 15px;
+      opacity: 0.80;
+      font-weight: 300;
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.6;
+      text-wrap: balance;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.12), 0 1px 4px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 560px;
+      margin: 0 16px;
+      overflow: hidden;
+    }
+
+    /* ── Form ── */
+    .form-body {
+      padding: 28px 32px 32px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #283593;
+      margin: 28px 0 14px;
+    }
+    .section-label:first-child { margin-top: 0; }
+
+    .field {
+      position: relative;
+      margin-bottom: 22px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #757575;
+      margin-bottom: 5px;
+      letter-spacing: 0.3px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      border: none;
+      border-bottom: 2px solid #e0e0e0;
+      padding: 8px 0 8px;
+      font-size: 16px;
+      font-family: 'Roboto', sans-serif;
+      color: #212121;
+      background: transparent;
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .field select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23757575' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 2px center;
+      padding-right: 20px;
+    }
+
+    .field input:focus,
+    .field select:focus { border-bottom-color: #283593; }
+
+    .field input.error,
+    .field select.error { border-bottom-color: #c62828; }
+
+    .field .helper {
+      font-size: 11.5px;
+      color: #9e9e9e;
+      margin-top: 4px;
+    }
+    .field .error-msg {
+      font-size: 11.5px;
+      color: #c62828;
+      margin-top: 4px;
+      display: none;
+    }
+    .field.has-error .error-msg { display: block; }
+    .field.has-error .helper    { display: none; }
+
+    .row-2 { display: flex; gap: 20px; }
+    .row-2 .field { flex: 1; }
+
+    .row-time { display: flex; gap: 16px; align-items: flex-end; }
+    .row-time .field { flex: 0 0 110px; }
+    .row-time .time-note {
+      font-size: 12px;
+      color: #9e9e9e;
+      padding-bottom: 10px;
+      flex: 1;
+      line-height: 1.4;
+    }
+
+    .btn-calc {
+      display: block;
+      width: 100%;
+      margin-top: 30px;
+      padding: 14px;
+      background: #283593;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 15px;
+      font-weight: 500;
+      font-family: 'Roboto', sans-serif;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s;
+      box-shadow: 0 2px 6px rgba(40,53,147,0.35);
+    }
+    .btn-calc:hover { background: #1a237e; box-shadow: 0 4px 10px rgba(40,53,147,0.4); }
+    .btn-calc:active { background: #0d1a6a; }
+
+    /* ── Results ── */
+    #resultsSection { display: none; }
+
+    .results-header {
+      background: linear-gradient(135deg, #283593 0%, #1565c0 100%);
+      color: #fff;
+      padding: 32px 24px 28px;
+      text-align: center;
+    }
+    .results-header h2 {
+      font-size: 24px;
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+    .results-header .born-line {
+      font-size: 13px;
+      opacity: 0.80;
+      font-weight: 300;
+    }
+
+    /* 6-col grid: row 1 = 3 × span-2, row 2 = 2 × span-3 */
+    .age-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+    }
+    .age-item {
+      padding: 26px 10px;
+      text-align: center;
+      border-right: 1px solid #eeeeee;
+      border-bottom: 1px solid #eeeeee;
+      transition: background 0.2s;
+    }
+    .age-item:nth-child(1),
+    .age-item:nth-child(2),
+    .age-item:nth-child(3) { grid-column: span 2; }
+    .age-item:nth-child(4),
+    .age-item:nth-child(5) { grid-column: span 3; }
+    .age-item:nth-child(3),
+    .age-item:nth-child(5) { border-right: none; }
+    .age-item:nth-child(4),
+    .age-item:nth-child(5) { border-bottom: none; }
+    .age-item:hover        { background: #e8eaf6; }
+
+    .age-value {
+      font-size: 46px;
+      font-weight: 300;
+      color: #283593;
+      line-height: 1;
+      margin-bottom: 8px;
+      letter-spacing: -1px;
+      transition: transform 0.15s ease;
+    }
+    .age-value.tick { transform: scale(1.07); }
+
+    .age-label {
+      font-size: 10px;
+      font-weight: 500;
+      color: #9e9e9e;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .results-footer {
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #eeeeee;
+    }
+    .live-badge {
+      font-size: 11.5px;
+      color: #9e9e9e;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .live-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #43a047;
+      animation: pulse 2s infinite;
+      flex-shrink: 0;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.25; }
+    }
+    .btn-back {
+      background: none;
+      border: none;
+      color: #283593;
+      font-size: 13px;
+      font-family: 'Roboto', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 0;
+      letter-spacing: 0.3px;
+    }
+    .btn-back:hover { text-decoration: underline; }
+
+    /* ── Footer ── */
+    .page-footer {
+      margin-top: 28px;
+      font-size: 13px;
+      color: #90a4ae;
+      text-align: center;
+    }
+    .page-footer a {
+      color: #546e7a;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .page-footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <div class="page-header">
+    <h1>Age Counter</h1>
+    <p>Enter your name, date, time and place of birth to calculate exactly how old you are.</p>
+  </div>
+
+  <!-- ── Form card ── -->
+  <div class="card" id="formSection">
+    <div class="form-body">
+
+      <div class="section-label">About you</div>
+
+      <div class="field" id="f-name">
+        <label for="inp-name">Your name</label>
+        <input type="text" id="inp-name" autocomplete="given-name" placeholder="e.g. Jane Smith">
+        <div class="error-msg">Please enter your name.</div>
+      </div>
+
+      <div class="field" id="f-dob">
+        <label for="inp-dob">Date of birth</label>
+        <input type="date" id="inp-dob">
+        <div class="error-msg">Please enter a valid date in the past.</div>
+      </div>
+
+      <div class="section-label">Time of birth <span style="font-weight:300;text-transform:none;letter-spacing:0;font-size:11px;color:#9e9e9e">(optional)</span></div>
+
+      <div class="row-time">
+        <div class="field">
+          <label for="inp-hour">Hour (0 – 23)</label>
+          <select id="inp-hour">
+            <option value="">—</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inp-min">Minute (0 – 59)</label>
+          <select id="inp-min">
+            <option value="">—</option>
+          </select>
+        </div>
+        <div class="time-note">Leave blank to use 12:00 noon</div>
+      </div>
+
+      <div class="section-label">Place of birth</div>
+
+      <div class="field">
+        <label for="inp-city">City / Town</label>
+        <input type="text" id="inp-city" placeholder="e.g. London">
+      </div>
+
+      <div class="field">
+        <label for="inp-state">State / Province <span style="font-weight:300;color:#bdbdbd">(optional)</span></label>
+        <input type="text" id="inp-state" placeholder="e.g. Ontario">
+      </div>
+
+      <div class="field" id="f-country">
+        <label for="inp-country">Country</label>
+        <select id="inp-country">
+          <option value="">Select a country…</option>
+        </select>
+        <div class="error-msg">Please select a country.</div>
+      </div>
+
+      <div class="field" id="f-tz" style="display:none">
+        <label for="inp-tz">Timezone</label>
+        <select id="inp-tz"></select>
+        <div class="error-msg">Please select a timezone.</div>
+      </div>
+
+      <button class="btn-calc" id="btnCalc" type="button">Calculate Age</button>
+    </div>
+  </div>
+
+  <!-- ── Results card ── -->
+  <div class="card" id="resultsSection">
+    <div class="results-header">
+      <h2 id="res-name">—</h2>
+      <div class="born-line" id="res-born">—</div>
+    </div>
+    <div class="age-grid">
+      <div class="age-item"><div class="age-value" id="r-years">—</div><div class="age-label">Years</div></div>
+      <div class="age-item"><div class="age-value" id="r-months">—</div><div class="age-label">Months</div></div>
+      <div class="age-item"><div class="age-value" id="r-days">—</div><div class="age-label">Days</div></div>
+      <div class="age-item"><div class="age-value" id="r-hours">—</div><div class="age-label">Hours</div></div>
+      <div class="age-item"><div class="age-value" id="r-minutes">—</div><div class="age-label">Minutes</div></div>
+    </div>
+    <div class="results-footer">
+      <span class="live-badge"><span class="live-dot"></span>Live</span>
+      <button class="btn-back" id="btnBack">← Calculate again</button>
+    </div>
+  </div>
+
+  <footer class="page-footer">
+    Made by <a href="https://www.goreythings.com" target="_blank" rel="noopener">Gorey Things</a>
+  </footer>
+
+<script>
+/* ═══════════════════════════════════════════════
+   COUNTRY → TIMEZONE DATA
+   Format: { name, zones: [{label, tz}] }
+   Single-zone countries auto-select their timezone.
+   Multi-zone countries show a picker.
+═══════════════════════════════════════════════ */
+const COUNTRIES = [
+  { name: 'Afghanistan',                    zones: [{ label: 'Kabul (UTC+4:30)',                   tz: 'Asia/Kabul' }] },
+  { name: 'Albania',                         zones: [{ label: 'Tirana (UTC+1/+2)',                  tz: 'Europe/Tirane' }] },
+  { name: 'Algeria',                         zones: [{ label: 'Algiers (UTC+1)',                    tz: 'Africa/Algiers' }] },
+  { name: 'Andorra',                         zones: [{ label: 'Andorra (UTC+1/+2)',                 tz: 'Europe/Andorra' }] },
+  { name: 'Angola',                          zones: [{ label: 'Luanda (UTC+1)',                     tz: 'Africa/Luanda' }] },
+  { name: 'Antigua and Barbuda',             zones: [{ label: 'Antigua (UTC−4)',                    tz: 'America/Antigua' }] },
+  { name: 'Argentina',                       zones: [{ label: 'Buenos Aires (UTC−3)',               tz: 'America/Argentina/Buenos_Aires' }] },
+  { name: 'Armenia',                         zones: [{ label: 'Yerevan (UTC+4)',                    tz: 'Asia/Yerevan' }] },
+  { name: 'Australia', zones: [
+    { label: 'Eastern – NSW, VIC, TAS (Sydney/Melbourne)',  tz: 'Australia/Sydney' },
+    { label: 'Eastern – QLD (Brisbane, no DST)',            tz: 'Australia/Brisbane' },
+    { label: 'Central – SA (Adelaide)',                     tz: 'Australia/Adelaide' },
+    { label: 'Central – NT (Darwin, no DST)',               tz: 'Australia/Darwin' },
+    { label: 'Western – WA (Perth)',                        tz: 'Australia/Perth' },
+    { label: 'Lord Howe Island',                            tz: 'Australia/Lord_Howe' },
+  ]},
+  { name: 'Austria',                         zones: [{ label: 'Vienna (UTC+1/+2)',                  tz: 'Europe/Vienna' }] },
+  { name: 'Azerbaijan',                      zones: [{ label: 'Baku (UTC+4)',                       tz: 'Asia/Baku' }] },
+  { name: 'Bahamas',                         zones: [{ label: 'Nassau (UTC−5/−4)',                  tz: 'America/Nassau' }] },
+  { name: 'Bahrain',                         zones: [{ label: 'Bahrain (UTC+3)',                    tz: 'Asia/Bahrain' }] },
+  { name: 'Bangladesh',                      zones: [{ label: 'Dhaka (UTC+6)',                      tz: 'Asia/Dhaka' }] },
+  { name: 'Barbados',                        zones: [{ label: 'Bridgetown (UTC−4)',                 tz: 'America/Barbados' }] },
+  { name: 'Belarus',                         zones: [{ label: 'Minsk (UTC+3)',                      tz: 'Europe/Minsk' }] },
+  { name: 'Belgium',                         zones: [{ label: 'Brussels (UTC+1/+2)',                tz: 'Europe/Brussels' }] },
+  { name: 'Belize',                          zones: [{ label: 'Belize City (UTC−6)',                tz: 'America/Belize' }] },
+  { name: 'Benin',                           zones: [{ label: 'Porto-Novo (UTC+1)',                 tz: 'Africa/Porto-Novo' }] },
+  { name: 'Bhutan',                          zones: [{ label: 'Thimphu (UTC+6)',                    tz: 'Asia/Thimphu' }] },
+  { name: 'Bolivia',                         zones: [{ label: 'La Paz (UTC−4)',                     tz: 'America/La_Paz' }] },
+  { name: 'Bosnia and Herzegovina',          zones: [{ label: 'Sarajevo (UTC+1/+2)',                tz: 'Europe/Sarajevo' }] },
+  { name: 'Botswana',                        zones: [{ label: 'Gaborone (UTC+2)',                   tz: 'Africa/Gaborone' }] },
+  { name: 'Brazil', zones: [
+    { label: 'Brasília / Southeast & South (UTC−3)',        tz: 'America/Sao_Paulo' },
+    { label: 'Northeast – Fortaleza (UTC−3, no DST)',       tz: 'America/Fortaleza' },
+    { label: 'West – Manaus (UTC−4)',                       tz: 'America/Manaus' },
+    { label: 'Far West – Acre (UTC−5)',                     tz: 'America/Rio_Branco' },
+    { label: 'Fernando de Noronha (UTC−2)',                 tz: 'America/Noronha' },
+  ]},
+  { name: 'Brunei',                          zones: [{ label: 'Bandar Seri Begawan (UTC+8)',        tz: 'Asia/Brunei' }] },
+  { name: 'Bulgaria',                        zones: [{ label: 'Sofia (UTC+2/+3)',                   tz: 'Europe/Sofia' }] },
+  { name: 'Burkina Faso',                    zones: [{ label: 'Ouagadougou (UTC+0)',                tz: 'Africa/Ouagadougou' }] },
+  { name: 'Burundi',                         zones: [{ label: 'Bujumbura (UTC+2)',                  tz: 'Africa/Bujumbura' }] },
+  { name: 'Cabo Verde',                      zones: [{ label: 'Praia (UTC−1)',                      tz: 'Atlantic/Cape_Verde' }] },
+  { name: 'Cambodia',                        zones: [{ label: 'Phnom Penh (UTC+7)',                 tz: 'Asia/Phnom_Penh' }] },
+  { name: 'Cameroon',                        zones: [{ label: 'Yaoundé (UTC+1)',                    tz: 'Africa/Douala' }] },
+  { name: 'Canada', zones: [
+    { label: 'Newfoundland (St. John\'s, UTC−3:30/−2:30)', tz: 'America/St_Johns' },
+    { label: 'Atlantic (Halifax, UTC−4/−3)',                tz: 'America/Halifax' },
+    { label: 'Eastern (Toronto, Ottawa, UTC−5/−4)',         tz: 'America/Toronto' },
+    { label: 'Central (Winnipeg, UTC−6/−5)',                tz: 'America/Winnipeg' },
+    { label: 'Mountain (Edmonton, Calgary, UTC−7/−6)',      tz: 'America/Edmonton' },
+    { label: 'Pacific (Vancouver, UTC−8/−7)',               tz: 'America/Vancouver' },
+  ]},
+  { name: 'Central African Republic',        zones: [{ label: 'Bangui (UTC+1)',                    tz: 'Africa/Bangui' }] },
+  { name: 'Chad',                            zones: [{ label: 'N\'Djamena (UTC+1)',                 tz: 'Africa/Ndjamena' }] },
+  { name: 'Chile',                           zones: [{ label: 'Santiago (UTC−4/−3)',                tz: 'America/Santiago' }] },
+  { name: 'China',                           zones: [{ label: 'Beijing / Shanghai (UTC+8)',         tz: 'Asia/Shanghai' }] },
+  { name: 'Colombia',                        zones: [{ label: 'Bogotá (UTC−5)',                     tz: 'America/Bogota' }] },
+  { name: 'Comoros',                         zones: [{ label: 'Moroni (UTC+3)',                     tz: 'Indian/Comoro' }] },
+  { name: 'Congo (Democratic Republic)',     zones: [
+    { label: 'West – Kinshasa (UTC+1)',                     tz: 'Africa/Kinshasa' },
+    { label: 'East – Lubumbashi (UTC+2)',                   tz: 'Africa/Lubumbashi' },
+  ]},
+  { name: 'Congo (Republic)',                zones: [{ label: 'Brazzaville (UTC+1)',                tz: 'Africa/Brazzaville' }] },
+  { name: 'Costa Rica',                      zones: [{ label: 'San José (UTC−6)',                   tz: 'America/Costa_Rica' }] },
+  { name: 'Croatia',                         zones: [{ label: 'Zagreb (UTC+1/+2)',                  tz: 'Europe/Zagreb' }] },
+  { name: 'Cuba',                            zones: [{ label: 'Havana (UTC−5/−4)',                  tz: 'America/Havana' }] },
+  { name: 'Cyprus',                          zones: [{ label: 'Nicosia (UTC+2/+3)',                 tz: 'Asia/Nicosia' }] },
+  { name: 'Czech Republic',                  zones: [{ label: 'Prague (UTC+1/+2)',                  tz: 'Europe/Prague' }] },
+  { name: 'Denmark',                         zones: [{ label: 'Copenhagen (UTC+1/+2)',              tz: 'Europe/Copenhagen' }] },
+  { name: 'Djibouti',                        zones: [{ label: 'Djibouti (UTC+3)',                   tz: 'Africa/Djibouti' }] },
+  { name: 'Dominica',                        zones: [{ label: 'Roseau (UTC−4)',                     tz: 'America/Dominica' }] },
+  { name: 'Dominican Republic',              zones: [{ label: 'Santo Domingo (UTC−4)',              tz: 'America/Santo_Domingo' }] },
+  { name: 'Ecuador',                         zones: [{ label: 'Quito (UTC−5)',                      tz: 'America/Guayaquil' }] },
+  { name: 'Egypt',                           zones: [{ label: 'Cairo (UTC+2)',                      tz: 'Africa/Cairo' }] },
+  { name: 'El Salvador',                     zones: [{ label: 'San Salvador (UTC−6)',               tz: 'America/El_Salvador' }] },
+  { name: 'Equatorial Guinea',               zones: [{ label: 'Malabo (UTC+1)',                     tz: 'Africa/Malabo' }] },
+  { name: 'Eritrea',                         zones: [{ label: 'Asmara (UTC+3)',                     tz: 'Africa/Asmara' }] },
+  { name: 'Estonia',                         zones: [{ label: 'Tallinn (UTC+2/+3)',                 tz: 'Europe/Tallinn' }] },
+  { name: 'Eswatini',                        zones: [{ label: 'Mbabane (UTC+2)',                    tz: 'Africa/Mbabane' }] },
+  { name: 'Ethiopia',                        zones: [{ label: 'Addis Ababa (UTC+3)',                tz: 'Africa/Addis_Ababa' }] },
+  { name: 'Fiji',                            zones: [{ label: 'Suva (UTC+12)',                      tz: 'Pacific/Fiji' }] },
+  { name: 'Finland',                         zones: [{ label: 'Helsinki (UTC+2/+3)',                tz: 'Europe/Helsinki' }] },
+  { name: 'France',                          zones: [{ label: 'Paris (UTC+1/+2)',                   tz: 'Europe/Paris' }] },
+  { name: 'Gabon',                           zones: [{ label: 'Libreville (UTC+1)',                 tz: 'Africa/Libreville' }] },
+  { name: 'Gambia',                          zones: [{ label: 'Banjul (UTC+0)',                     tz: 'Africa/Banjul' }] },
+  { name: 'Georgia',                         zones: [{ label: 'Tbilisi (UTC+4)',                    tz: 'Asia/Tbilisi' }] },
+  { name: 'Germany',                         zones: [{ label: 'Berlin / Frankfurt (UTC+1/+2)',      tz: 'Europe/Berlin' }] },
+  { name: 'Ghana',                           zones: [{ label: 'Accra (UTC+0)',                      tz: 'Africa/Accra' }] },
+  { name: 'Greece',                          zones: [{ label: 'Athens (UTC+2/+3)',                  tz: 'Europe/Athens' }] },
+  { name: 'Grenada',                         zones: [{ label: 'St. George\'s (UTC−4)',              tz: 'America/Grenada' }] },
+  { name: 'Guatemala',                       zones: [{ label: 'Guatemala City (UTC−6)',             tz: 'America/Guatemala' }] },
+  { name: 'Guinea',                          zones: [{ label: 'Conakry (UTC+0)',                    tz: 'Africa/Conakry' }] },
+  { name: 'Guinea-Bissau',                   zones: [{ label: 'Bissau (UTC+0)',                     tz: 'Africa/Bissau' }] },
+  { name: 'Guyana',                          zones: [{ label: 'Georgetown (UTC−4)',                 tz: 'America/Guyana' }] },
+  { name: 'Haiti',                           zones: [{ label: 'Port-au-Prince (UTC−5/−4)',          tz: 'America/Port-au-Prince' }] },
+  { name: 'Honduras',                        zones: [{ label: 'Tegucigalpa (UTC−6)',                tz: 'America/Tegucigalpa' }] },
+  { name: 'Hong Kong',                       zones: [{ label: 'Hong Kong (UTC+8)',                  tz: 'Asia/Hong_Kong' }] },
+  { name: 'Hungary',                         zones: [{ label: 'Budapest (UTC+1/+2)',                tz: 'Europe/Budapest' }] },
+  { name: 'Iceland',                         zones: [{ label: 'Reykjavík (UTC+0)',                  tz: 'Atlantic/Reykjavik' }] },
+  { name: 'India',                           zones: [{ label: 'New Delhi / Mumbai (UTC+5:30)',      tz: 'Asia/Kolkata' }] },
+  { name: 'Indonesia', zones: [
+    { label: 'West – Jakarta, Sumatra (UTC+7)',             tz: 'Asia/Jakarta' },
+    { label: 'Central – Bali, Sulawesi (UTC+8)',            tz: 'Asia/Makassar' },
+    { label: 'East – Papua (UTC+9)',                        tz: 'Asia/Jayapura' },
+  ]},
+  { name: 'Iran',                            zones: [{ label: 'Tehran (UTC+3:30/+4:30)',            tz: 'Asia/Tehran' }] },
+  { name: 'Iraq',                            zones: [{ label: 'Baghdad (UTC+3)',                    tz: 'Asia/Baghdad' }] },
+  { name: 'Ireland',                         zones: [{ label: 'Dublin (UTC+0/+1)',                  tz: 'Europe/Dublin' }] },
+  { name: 'Israel',                          zones: [{ label: 'Jerusalem / Tel Aviv (UTC+2/+3)',    tz: 'Asia/Jerusalem' }] },
+  { name: 'Italy',                           zones: [{ label: 'Rome / Milan (UTC+1/+2)',            tz: 'Europe/Rome' }] },
+  { name: 'Ivory Coast',                     zones: [{ label: 'Abidjan (UTC+0)',                    tz: 'Africa/Abidjan' }] },
+  { name: 'Jamaica',                         zones: [{ label: 'Kingston (UTC−5)',                   tz: 'America/Jamaica' }] },
+  { name: 'Japan',                           zones: [{ label: 'Tokyo / Osaka (UTC+9)',              tz: 'Asia/Tokyo' }] },
+  { name: 'Jordan',                          zones: [{ label: 'Amman (UTC+2/+3)',                   tz: 'Asia/Amman' }] },
+  { name: 'Kazakhstan', zones: [
+    { label: 'East – Almaty, Nur-Sultan (UTC+6)',           tz: 'Asia/Almaty' },
+    { label: 'West – Aqtau, Atyrau (UTC+5)',                tz: 'Asia/Aqtau' },
+  ]},
+  { name: 'Kenya',                           zones: [{ label: 'Nairobi (UTC+3)',                    tz: 'Africa/Nairobi' }] },
+  { name: 'Kiribati',                        zones: [{ label: 'South Tarawa (UTC+12)',              tz: 'Pacific/Tarawa' }] },
+  { name: 'Kuwait',                          zones: [{ label: 'Kuwait City (UTC+3)',                tz: 'Asia/Kuwait' }] },
+  { name: 'Kyrgyzstan',                      zones: [{ label: 'Bishkek (UTC+6)',                    tz: 'Asia/Bishkek' }] },
+  { name: 'Laos',                            zones: [{ label: 'Vientiane (UTC+7)',                  tz: 'Asia/Vientiane' }] },
+  { name: 'Latvia',                          zones: [{ label: 'Riga (UTC+2/+3)',                    tz: 'Europe/Riga' }] },
+  { name: 'Lebanon',                         zones: [{ label: 'Beirut (UTC+2/+3)',                  tz: 'Asia/Beirut' }] },
+  { name: 'Lesotho',                         zones: [{ label: 'Maseru (UTC+2)',                     tz: 'Africa/Maseru' }] },
+  { name: 'Liberia',                         zones: [{ label: 'Monrovia (UTC+0)',                   tz: 'Africa/Monrovia' }] },
+  { name: 'Libya',                           zones: [{ label: 'Tripoli (UTC+2)',                    tz: 'Africa/Tripoli' }] },
+  { name: 'Liechtenstein',                   zones: [{ label: 'Vaduz (UTC+1/+2)',                   tz: 'Europe/Vaduz' }] },
+  { name: 'Lithuania',                       zones: [{ label: 'Vilnius (UTC+2/+3)',                 tz: 'Europe/Vilnius' }] },
+  { name: 'Luxembourg',                      zones: [{ label: 'Luxembourg (UTC+1/+2)',              tz: 'Europe/Luxembourg' }] },
+  { name: 'Madagascar',                      zones: [{ label: 'Antananarivo (UTC+3)',               tz: 'Indian/Antananarivo' }] },
+  { name: 'Malawi',                          zones: [{ label: 'Lilongwe (UTC+2)',                   tz: 'Africa/Blantyre' }] },
+  { name: 'Malaysia',                        zones: [{ label: 'Kuala Lumpur (UTC+8)',               tz: 'Asia/Kuala_Lumpur' }] },
+  { name: 'Maldives',                        zones: [{ label: 'Malé (UTC+5)',                       tz: 'Indian/Maldives' }] },
+  { name: 'Mali',                            zones: [{ label: 'Bamako (UTC+0)',                     tz: 'Africa/Bamako' }] },
+  { name: 'Malta',                           zones: [{ label: 'Valletta (UTC+1/+2)',                tz: 'Europe/Malta' }] },
+  { name: 'Marshall Islands',               zones: [{ label: 'Majuro (UTC+12)',                    tz: 'Pacific/Majuro' }] },
+  { name: 'Mauritania',                      zones: [{ label: 'Nouakchott (UTC+0)',                 tz: 'Africa/Nouakchott' }] },
+  { name: 'Mauritius',                       zones: [{ label: 'Port Louis (UTC+4)',                 tz: 'Indian/Mauritius' }] },
+  { name: 'Mexico', zones: [
+    { label: 'Central – Mexico City (UTC−6/−5)',            tz: 'America/Mexico_City' },
+    { label: 'Southeast – Cancún (UTC−5, no DST)',          tz: 'America/Cancun' },
+    { label: 'Mountain – Chihuahua, Hermosillo (UTC−7/−6)', tz: 'America/Chihuahua' },
+    { label: 'Pacific – Tijuana, Mexicali (UTC−8/−7)',      tz: 'America/Tijuana' },
+  ]},
+  { name: 'Micronesia',                      zones: [{ label: 'Pohnpei (UTC+11)',                   tz: 'Pacific/Pohnpei' }] },
+  { name: 'Moldova',                         zones: [{ label: 'Chișinău (UTC+2/+3)',                tz: 'Europe/Chisinau' }] },
+  { name: 'Monaco',                          zones: [{ label: 'Monaco (UTC+1/+2)',                  tz: 'Europe/Monaco' }] },
+  { name: 'Mongolia',                        zones: [{ label: 'Ulaanbaatar (UTC+8)',                tz: 'Asia/Ulaanbaatar' }] },
+  { name: 'Montenegro',                      zones: [{ label: 'Podgorica (UTC+1/+2)',               tz: 'Europe/Podgorica' }] },
+  { name: 'Morocco',                         zones: [{ label: 'Casablanca / Rabat (UTC+1)',         tz: 'Africa/Casablanca' }] },
+  { name: 'Mozambique',                      zones: [{ label: 'Maputo (UTC+2)',                     tz: 'Africa/Maputo' }] },
+  { name: 'Myanmar',                         zones: [{ label: 'Yangon (UTC+6:30)',                  tz: 'Asia/Rangoon' }] },
+  { name: 'Namibia',                         zones: [{ label: 'Windhoek (UTC+2)',                   tz: 'Africa/Windhoek' }] },
+  { name: 'Nauru',                           zones: [{ label: 'Yaren (UTC+12)',                     tz: 'Pacific/Nauru' }] },
+  { name: 'Nepal',                           zones: [{ label: 'Kathmandu (UTC+5:45)',               tz: 'Asia/Kathmandu' }] },
+  { name: 'Netherlands',                     zones: [{ label: 'Amsterdam (UTC+1/+2)',               tz: 'Europe/Amsterdam' }] },
+  { name: 'New Zealand',                     zones: [{ label: 'Auckland / Wellington (UTC+12/+13)',  tz: 'Pacific/Auckland' }] },
+  { name: 'Nicaragua',                       zones: [{ label: 'Managua (UTC−6)',                    tz: 'America/Managua' }] },
+  { name: 'Niger',                           zones: [{ label: 'Niamey (UTC+1)',                     tz: 'Africa/Niamey' }] },
+  { name: 'Nigeria',                         zones: [{ label: 'Lagos / Abuja (UTC+1)',              tz: 'Africa/Lagos' }] },
+  { name: 'North Korea',                     zones: [{ label: 'Pyongyang (UTC+9)',                  tz: 'Asia/Pyongyang' }] },
+  { name: 'North Macedonia',                 zones: [{ label: 'Skopje (UTC+1/+2)',                  tz: 'Europe/Skopje' }] },
+  { name: 'Norway',                          zones: [{ label: 'Oslo (UTC+1/+2)',                    tz: 'Europe/Oslo' }] },
+  { name: 'Oman',                            zones: [{ label: 'Muscat (UTC+4)',                     tz: 'Asia/Muscat' }] },
+  { name: 'Pakistan',                        zones: [{ label: 'Karachi / Lahore (UTC+5)',           tz: 'Asia/Karachi' }] },
+  { name: 'Palau',                           zones: [{ label: 'Ngerulmud (UTC+9)',                  tz: 'Pacific/Palau' }] },
+  { name: 'Palestine',                       zones: [{ label: 'Gaza / Ramallah (UTC+2/+3)',         tz: 'Asia/Gaza' }] },
+  { name: 'Panama',                          zones: [{ label: 'Panama City (UTC−5)',                tz: 'America/Panama' }] },
+  { name: 'Papua New Guinea',                zones: [{ label: 'Port Moresby (UTC+10)',              tz: 'Pacific/Port_Moresby' }] },
+  { name: 'Paraguay',                        zones: [{ label: 'Asunción (UTC−4/−3)',                tz: 'America/Asuncion' }] },
+  { name: 'Peru',                            zones: [{ label: 'Lima (UTC−5)',                       tz: 'America/Lima' }] },
+  { name: 'Philippines',                     zones: [{ label: 'Manila (UTC+8)',                     tz: 'Asia/Manila' }] },
+  { name: 'Poland',                          zones: [{ label: 'Warsaw / Kraków (UTC+1/+2)',         tz: 'Europe/Warsaw' }] },
+  { name: 'Portugal',                        zones: [{ label: 'Lisbon (UTC+0/+1)',                  tz: 'Europe/Lisbon' }] },
+  { name: 'Puerto Rico',                     zones: [{ label: 'San Juan (UTC−4)',                   tz: 'America/Puerto_Rico' }] },
+  { name: 'Qatar',                           zones: [{ label: 'Doha (UTC+3)',                       tz: 'Asia/Qatar' }] },
+  { name: 'Romania',                         zones: [{ label: 'Bucharest (UTC+2/+3)',               tz: 'Europe/Bucharest' }] },
+  { name: 'Russia', zones: [
+    { label: 'Moscow / St. Petersburg (UTC+3)',             tz: 'Europe/Moscow' },
+    { label: 'Samara (UTC+4)',                              tz: 'Europe/Samara' },
+    { label: 'Yekaterinburg (UTC+5)',                       tz: 'Asia/Yekaterinburg' },
+    { label: 'Omsk (UTC+6)',                                tz: 'Asia/Omsk' },
+    { label: 'Novosibirsk / Krasnoyarsk (UTC+7)',           tz: 'Asia/Krasnoyarsk' },
+    { label: 'Irkutsk (UTC+8)',                             tz: 'Asia/Irkutsk' },
+    { label: 'Yakutsk (UTC+9)',                             tz: 'Asia/Yakutsk' },
+    { label: 'Vladivostok (UTC+10)',                        tz: 'Asia/Vladivostok' },
+    { label: 'Magadan (UTC+11)',                            tz: 'Asia/Magadan' },
+    { label: 'Kamchatka (UTC+12)',                          tz: 'Asia/Kamchatka' },
+  ]},
+  { name: 'Rwanda',                          zones: [{ label: 'Kigali (UTC+2)',                     tz: 'Africa/Kigali' }] },
+  { name: 'Saint Kitts and Nevis',           zones: [{ label: 'Basseterre (UTC−4)',                 tz: 'America/St_Kitts' }] },
+  { name: 'Saint Lucia',                     zones: [{ label: 'Castries (UTC−4)',                   tz: 'America/St_Lucia' }] },
+  { name: 'Saint Vincent and the Grenadines',zones: [{ label: 'Kingstown (UTC−4)',                  tz: 'America/St_Vincent' }] },
+  { name: 'Samoa',                           zones: [{ label: 'Apia (UTC+13)',                      tz: 'Pacific/Apia' }] },
+  { name: 'San Marino',                      zones: [{ label: 'San Marino (UTC+1/+2)',              tz: 'Europe/San_Marino' }] },
+  { name: 'São Tomé and Príncipe',           zones: [{ label: 'São Tomé (UTC+0)',                   tz: 'Africa/Sao_Tome' }] },
+  { name: 'Saudi Arabia',                    zones: [{ label: 'Riyadh (UTC+3)',                     tz: 'Asia/Riyadh' }] },
+  { name: 'Senegal',                         zones: [{ label: 'Dakar (UTC+0)',                      tz: 'Africa/Dakar' }] },
+  { name: 'Serbia',                          zones: [{ label: 'Belgrade (UTC+1/+2)',                tz: 'Europe/Belgrade' }] },
+  { name: 'Seychelles',                      zones: [{ label: 'Victoria (UTC+4)',                   tz: 'Indian/Mahe' }] },
+  { name: 'Sierra Leone',                    zones: [{ label: 'Freetown (UTC+0)',                   tz: 'Africa/Freetown' }] },
+  { name: 'Singapore',                       zones: [{ label: 'Singapore (UTC+8)',                  tz: 'Asia/Singapore' }] },
+  { name: 'Slovakia',                        zones: [{ label: 'Bratislava (UTC+1/+2)',              tz: 'Europe/Bratislava' }] },
+  { name: 'Slovenia',                        zones: [{ label: 'Ljubljana (UTC+1/+2)',               tz: 'Europe/Ljubljana' }] },
+  { name: 'Solomon Islands',                 zones: [{ label: 'Honiara (UTC+11)',                   tz: 'Pacific/Guadalcanal' }] },
+  { name: 'Somalia',                         zones: [{ label: 'Mogadishu (UTC+3)',                  tz: 'Africa/Mogadishu' }] },
+  { name: 'South Africa',                    zones: [{ label: 'Johannesburg / Cape Town (UTC+2)',   tz: 'Africa/Johannesburg' }] },
+  { name: 'South Korea',                     zones: [{ label: 'Seoul (UTC+9)',                      tz: 'Asia/Seoul' }] },
+  { name: 'South Sudan',                     zones: [{ label: 'Juba (UTC+3)',                       tz: 'Africa/Juba' }] },
+  { name: 'Spain',                           zones: [{ label: 'Madrid / Barcelona (UTC+1/+2)',      tz: 'Europe/Madrid' }] },
+  { name: 'Sri Lanka',                       zones: [{ label: 'Colombo (UTC+5:30)',                 tz: 'Asia/Colombo' }] },
+  { name: 'Sudan',                           zones: [{ label: 'Khartoum (UTC+3)',                   tz: 'Africa/Khartoum' }] },
+  { name: 'Suriname',                        zones: [{ label: 'Paramaribo (UTC−3)',                 tz: 'America/Paramaribo' }] },
+  { name: 'Sweden',                          zones: [{ label: 'Stockholm (UTC+1/+2)',               tz: 'Europe/Stockholm' }] },
+  { name: 'Switzerland',                     zones: [{ label: 'Zurich / Geneva (UTC+1/+2)',         tz: 'Europe/Zurich' }] },
+  { name: 'Syria',                           zones: [{ label: 'Damascus (UTC+2/+3)',                tz: 'Asia/Damascus' }] },
+  { name: 'Taiwan',                          zones: [{ label: 'Taipei (UTC+8)',                     tz: 'Asia/Taipei' }] },
+  { name: 'Tajikistan',                      zones: [{ label: 'Dushanbe (UTC+5)',                   tz: 'Asia/Dushanbe' }] },
+  { name: 'Tanzania',                        zones: [{ label: 'Dar es Salaam (UTC+3)',              tz: 'Africa/Dar_es_Salaam' }] },
+  { name: 'Thailand',                        zones: [{ label: 'Bangkok (UTC+7)',                    tz: 'Asia/Bangkok' }] },
+  { name: 'Timor-Leste',                     zones: [{ label: 'Dili (UTC+9)',                       tz: 'Asia/Dili' }] },
+  { name: 'Togo',                            zones: [{ label: 'Lomé (UTC+0)',                       tz: 'Africa/Lome' }] },
+  { name: 'Tonga',                           zones: [{ label: 'Nukuʻalofa (UTC+13)',                tz: 'Pacific/Tongatapu' }] },
+  { name: 'Trinidad and Tobago',             zones: [{ label: 'Port of Spain (UTC−4)',              tz: 'America/Port_of_Spain' }] },
+  { name: 'Tunisia',                         zones: [{ label: 'Tunis (UTC+1)',                      tz: 'Africa/Tunis' }] },
+  { name: 'Turkey',                          zones: [{ label: 'Istanbul / Ankara (UTC+3)',          tz: 'Europe/Istanbul' }] },
+  { name: 'Turkmenistan',                    zones: [{ label: 'Ashgabat (UTC+5)',                   tz: 'Asia/Ashgabat' }] },
+  { name: 'Tuvalu',                          zones: [{ label: 'Funafuti (UTC+12)',                  tz: 'Pacific/Funafuti' }] },
+  { name: 'Uganda',                          zones: [{ label: 'Kampala (UTC+3)',                    tz: 'Africa/Kampala' }] },
+  { name: 'Ukraine',                         zones: [{ label: 'Kyiv (UTC+2/+3)',                    tz: 'Europe/Kyiv' }] },
+  { name: 'United Arab Emirates',            zones: [{ label: 'Dubai / Abu Dhabi (UTC+4)',          tz: 'Asia/Dubai' }] },
+  { name: 'United Kingdom',                  zones: [{ label: 'London (UTC+0/+1)',                  tz: 'Europe/London' }] },
+  { name: 'United States', zones: [
+    { label: 'Eastern – New York, Miami, Boston (UTC−5/−4)',    tz: 'America/New_York' },
+    { label: 'Central – Chicago, Dallas, Houston (UTC−6/−5)',   tz: 'America/Chicago' },
+    { label: 'Mountain – Denver, Phoenix (UTC−7/−6)',           tz: 'America/Denver' },
+    { label: 'Pacific – Los Angeles, Seattle (UTC−8/−7)',       tz: 'America/Los_Angeles' },
+    { label: 'Alaska (UTC−9/−8)',                               tz: 'America/Anchorage' },
+    { label: 'Hawaii (UTC−10)',                                 tz: 'Pacific/Honolulu' },
+  ]},
+  { name: 'Uruguay',                         zones: [{ label: 'Montevideo (UTC−3)',                 tz: 'America/Montevideo' }] },
+  { name: 'Uzbekistan',                      zones: [{ label: 'Tashkent (UTC+5)',                   tz: 'Asia/Tashkent' }] },
+  { name: 'Vanuatu',                         zones: [{ label: 'Port Vila (UTC+11)',                 tz: 'Pacific/Efate' }] },
+  { name: 'Vatican City',                    zones: [{ label: 'Vatican City (UTC+1/+2)',            tz: 'Europe/Vatican' }] },
+  { name: 'Venezuela',                       zones: [{ label: 'Caracas (UTC−4)',                    tz: 'America/Caracas' }] },
+  { name: 'Vietnam',                         zones: [{ label: 'Hanoi / Ho Chi Minh City (UTC+7)',   tz: 'Asia/Ho_Chi_Minh' }] },
+  { name: 'Yemen',                           zones: [{ label: 'Sana\'a (UTC+3)',                    tz: 'Asia/Aden' }] },
+  { name: 'Zambia',                          zones: [{ label: 'Lusaka (UTC+2)',                     tz: 'Africa/Lusaka' }] },
+  { name: 'Zimbabwe',                        zones: [{ label: 'Harare (UTC+2)',                     tz: 'Africa/Harare' }] },
+];
+
+/* ═══════════════════════════════════════════════
+   POPULATE DROPDOWNS
+═══════════════════════════════════════════════ */
+(function populateForm() {
+  // Hours 0–23
+  const hSel = document.getElementById('inp-hour');
+  for (let h = 0; h < 24; h++) {
+    const o = document.createElement('option');
+    o.value = h;
+    o.textContent = String(h).padStart(2, '0');
+    hSel.appendChild(o);
+  }
+
+  // Minutes 0–59
+  const mSel = document.getElementById('inp-min');
+  for (let m = 0; m < 60; m++) {
+    const o = document.createElement('option');
+    o.value = m;
+    o.textContent = String(m).padStart(2, '0');
+    mSel.appendChild(o);
+  }
+
+  // Countries
+  const cSel = document.getElementById('inp-country');
+  COUNTRIES.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c.name;
+    o.textContent = c.name;
+    cSel.appendChild(o);
+  });
+})();
+
+/* ── Country change → populate timezone ── */
+document.getElementById('inp-country').addEventListener('change', function () {
+  const tzField = document.getElementById('f-tz');
+  const tzSel   = document.getElementById('inp-tz');
+  const country = COUNTRIES.find(c => c.name === this.value);
+
+  tzSel.innerHTML = '';
+
+  if (!country) { tzField.style.display = 'none'; return; }
+
+  country.zones.forEach(z => {
+    const o = document.createElement('option');
+    o.value = z.tz;
+    o.textContent = z.label;
+    tzSel.appendChild(o);
+  });
+
+  // Show only if more than one zone (single-zone auto-selects silently)
+  tzField.style.display = country.zones.length > 1 ? 'block' : 'none';
+  tzField.classList.remove('has-error');
+});
+
+/* ═══════════════════════════════════════════════
+   TIMEZONE CONVERSION
+   Converts a local date/time in an IANA timezone to a UTC Date object.
+   Works correctly for historical DST rules via Intl.
+═══════════════════════════════════════════════ */
+function localToUTC(year, month1, day, hour, minute, ianaTimezone) {
+  // Treat the birth time as UTC (trial timestamp)
+  const trial = new Date(Date.UTC(year, month1 - 1, day, hour, minute, 0));
+
+  // Format that UTC instant in the target timezone to find its local time
+  const fmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: ianaTimezone,
+    year: 'numeric', month: 'numeric', day: 'numeric',
+    hour: 'numeric', minute: 'numeric', second: 'numeric',
+    hour12: false
+  });
+  const parts = fmt.formatToParts(trial);
+  const p = {};
+  parts.forEach(x => { if (x.type !== 'literal') p[x.type] = parseInt(x.value, 10); });
+
+  // Offset = trial (as UTC ms) − local time expressed as UTC ms
+  const localAsUTC = Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second);
+  const offsetMs   = trial.getTime() - localAsUTC;
+
+  return new Date(trial.getTime() + offsetMs);
+}
+
+/* ═══════════════════════════════════════════════
+   AGE CALCULATION
+═══════════════════════════════════════════════ */
+function calculateAge(birthUTC) {
+  const now = new Date();
+  const b   = birthUTC;
+
+  const nowMins  = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const bMins    = b.getUTCHours()   * 60 + b.getUTCMinutes();
+  let totalMins  = nowMins - bMins;
+
+  let days   = now.getUTCDate()     - b.getUTCDate();
+  let months = now.getUTCMonth()    - b.getUTCMonth();
+  let years  = now.getUTCFullYear() - b.getUTCFullYear();
+
+  if (totalMins < 0) { days--;    totalMins += 1440; }
+
+  if (days < 0) {
+    months--;
+    const prev = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0));
+    days += prev.getUTCDate();
+  }
+
+  if (months < 0) { years--; months += 12; }
+
+  return {
+    years, months, days,
+    hours:   Math.floor(totalMins / 60),
+    minutes: totalMins % 60
+  };
+}
+
+/* ═══════════════════════════════════════════════
+   FORM SUBMISSION
+═══════════════════════════════════════════════ */
+let BIRTH_UTC   = null;
+let tickerTimer = null;
+const prev      = {};
+
+document.getElementById('btnCalc').addEventListener('click', () => {
+  let valid = true;
+
+  // Name
+  const name = document.getElementById('inp-name').value.trim();
+  setErr('f-name', !name);
+  if (!name) valid = false;
+
+  // Date
+  const dobVal = document.getElementById('inp-dob').value;
+  const dobOk  = dobVal && new Date(dobVal + 'T12:00:00Z') <= new Date();
+  setErr('f-dob', !dobOk);
+  if (!dobOk) valid = false;
+
+  // Country
+  const countryName = document.getElementById('inp-country').value;
+  setErr('f-country', !countryName);
+  if (!countryName) valid = false;
+
+  // Timezone (only if multi-zone country is shown)
+  const tzField = document.getElementById('f-tz');
+  const tz      = document.getElementById('inp-tz').value;
+  if (tzField.style.display !== 'none' && !tz) {
+    setErr('f-tz', true);
+    valid = false;
+  }
+
+  if (!valid) return;
+
+  // Resolve timezone
+  const country    = COUNTRIES.find(c => c.name === countryName);
+  const timezone   = tz || (country && country.zones[0].tz);
+
+  // Parse date
+  const [y, mo, d] = dobVal.split('-').map(Number);
+
+  // Parse time (default noon if blank)
+  const hourVal = document.getElementById('inp-hour').value;
+  const minVal  = document.getElementById('inp-min').value;
+  const hour    = hourVal !== '' ? parseInt(hourVal, 10) : 12;
+  const minute  = minVal  !== '' ? parseInt(minVal,  10) : 0;
+
+  BIRTH_UTC = localToUTC(y, mo, d, hour, minute, timezone);
+
+  // Build location string
+  const city      = document.getElementById('inp-city').value.trim();
+  const state     = document.getElementById('inp-state').value.trim();
+  const locParts  = [city, state, countryName].filter(Boolean);
+  const locStr    = locParts.join(', ');
+
+  // Format time string
+  const timeStr = hourVal !== '' || minVal !== ''
+    ? `${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`
+    : '12:00 (noon)';
+
+  // Format date
+  const dateObj = new Date(Date.UTC(y, mo - 1, d));
+  const dateStr = dateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+  // Populate header
+  document.getElementById('res-name').textContent = name + '\'s Age';
+  document.getElementById('res-born').textContent =
+    'Born ' + dateStr + ' at ' + timeStr +
+    (locStr ? ' · ' + locStr : '');
+
+  // Initial paint
+  const age = calculateAge(BIRTH_UTC);
+  ['years','months','days','hours','minutes'].forEach(k => {
+    document.getElementById('r-' + k).textContent = age[k].toLocaleString();
+    prev[k] = age[k];
+  });
+
+  // Show results
+  document.getElementById('formSection').style.display    = 'none';
+  document.getElementById('resultsSection').style.display = 'block';
+
+  // Ticker
+  if (tickerTimer) clearInterval(tickerTimer);
+  tickerTimer = setInterval(tick, 10000);
+});
+
+/* ── Live ticker ── */
+function tick() {
+  if (!BIRTH_UTC) return;
+  const age = calculateAge(BIRTH_UTC);
+  ['years','months','days','hours','minutes'].forEach(k => {
+    if (age[k] !== prev[k]) {
+      const el = document.getElementById('r-' + k);
+      el.classList.remove('tick');
+      void el.offsetWidth;
+      el.classList.add('tick');
+      setTimeout(() => el.classList.remove('tick'), 200);
+      el.textContent = age[k].toLocaleString();
+      prev[k] = age[k];
+    }
+  });
+}
+
+/* ── Back button ── */
+document.getElementById('btnBack').addEventListener('click', () => {
+  clearInterval(tickerTimer);
+  document.getElementById('resultsSection').style.display = 'none';
+  document.getElementById('formSection').style.display    = 'block';
+});
+
+/* ── Helper ── */
+function setErr(fieldId, hasErr) {
+  const el = document.getElementById(fieldId);
+  if (!el) return;
+  el.classList.toggle('has-error', hasErr);
+  const inp = el.querySelector('input, select');
+  if (inp) inp.classList.toggle('error', hasErr);
+}
+</script>
+</body>
+</html>
