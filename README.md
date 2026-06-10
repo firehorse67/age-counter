@@ -2,7 +2,7 @@
 
 A self-contained single-page web app that calculates exactly how old you are — in years, months, days, hours and minutes — based on your name, date, time and place of birth.
 
-**Live:** [apps.goreythings.com](https://apps.goreythings.com)
+**Live:** [apps.goreythings.com](https://apps.goreythings.com/age-counter.html)
 
 ## Features
 
