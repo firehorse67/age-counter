@@ -298,6 +298,7 @@
       <div class="field" id="f-dob">
         <label for="inp-dob">Date of birth</label>
         <input type="date" id="inp-dob">
+        <div class="helper">DD/MM/YYYY</div>
         <div class="error-msg">Please enter a valid date in the past.</div>
       </div>
 
@@ -637,6 +638,9 @@ const COUNTRIES = [
    POPULATE DROPDOWNS
 ═══════════════════════════════════════════════ */
 (function populateForm() {
+  // Cap the date picker at today so a future date can't be chosen
+  document.getElementById('inp-dob').max = new Date().toISOString().slice(0, 10);
+
   // Hours 0–23
   const hSel = document.getElementById('inp-hour');
   for (let h = 0; h < 24; h++) {
@@ -797,6 +801,12 @@ document.getElementById('btnCalc').addEventListener('click', () => {
 
   BIRTH_UTC = localToUTC(y, mo, d, hour, minute, timezone);
 
+  // Guard against a birth instant in the future (e.g. today's date with a later time)
+  if (BIRTH_UTC.getTime() > Date.now()) {
+    setErr('f-dob', true);
+    return;
+  }
+
   // Build location string
   const city      = document.getElementById('inp-city').value.trim();
   const state     = document.getElementById('inp-state').value.trim();
@@ -808,9 +818,9 @@ document.getElementById('btnCalc').addEventListener('click', () => {
     ? `${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`
     : '12:00 (noon)';
 
-  // Format date
+  // Format date — Australian format dd/mm/yyyy
   const dateObj = new Date(Date.UTC(y, mo - 1, d));
-  const dateStr = dateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const dateStr = dateObj.toLocaleDateString('en-AU', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
 
   // Populate header
   document.getElementById('res-name').textContent = name + '\'s Age';
