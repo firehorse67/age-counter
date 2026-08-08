@@ -297,7 +297,7 @@
 
       <div class="field" id="f-dob">
         <label for="inp-dob">Date of birth</label>
-        <input type="date" id="inp-dob">
+        <input type="text" id="inp-dob" inputmode="numeric" autocomplete="bday" placeholder="dd/mm/yyyy" maxlength="10">
         <div class="helper">DD/MM/YYYY</div>
         <div class="error-msg">Please enter a valid date in the past.</div>
       </div>
@@ -638,9 +638,6 @@ const COUNTRIES = [
    POPULATE DROPDOWNS
 ═══════════════════════════════════════════════ */
 (function populateForm() {
-  // Cap the date picker at today so a future date can't be chosen
-  document.getElementById('inp-dob').max = new Date().toISOString().slice(0, 10);
-
   // Hours 0–23
   const hSel = document.getElementById('inp-hour');
   for (let h = 0; h < 24; h++) {
@@ -690,6 +687,25 @@ document.getElementById('inp-country').addEventListener('change', function () {
   tzField.style.display = country.zones.length > 1 ? 'block' : 'none';
   tzField.classList.remove('has-error');
 });
+
+/* ── Date of birth: auto-insert slashes as dd/mm/yyyy ── */
+document.getElementById('inp-dob').addEventListener('input', function () {
+  let v = this.value.replace(/\D/g, '').slice(0, 8);
+  if (v.length > 4)      v = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4);
+  else if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2);
+  this.value = v;
+});
+
+/* ── Parse a dd/mm/yyyy string → {y, mo, d} or null if invalid ── */
+function parseDMY(str) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((str || '').trim());
+  if (!m) return null;
+  const d = +m[1], mo = +m[2], y = +m[3];
+  if (mo < 1 || mo > 12 || y < 1) return null;
+  const daysInMonth = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+  if (d < 1 || d > daysInMonth) return null;
+  return { y, mo, d };
+}
 
 /* ═══════════════════════════════════════════════
    TIMEZONE CONVERSION
@@ -765,9 +781,10 @@ document.getElementById('btnCalc').addEventListener('click', () => {
   setErr('f-name', !name);
   if (!name) valid = false;
 
-  // Date
-  const dobVal = document.getElementById('inp-dob').value;
-  const dobOk  = dobVal && new Date(dobVal + 'T12:00:00Z') <= new Date();
+  // Date (dd/mm/yyyy)
+  const dobParsed = parseDMY(document.getElementById('inp-dob').value);
+  const dobOk = dobParsed &&
+    new Date(Date.UTC(dobParsed.y, dobParsed.mo - 1, dobParsed.d, 12)) <= new Date();
   setErr('f-dob', !dobOk);
   if (!dobOk) valid = false;
 
@@ -791,7 +808,7 @@ document.getElementById('btnCalc').addEventListener('click', () => {
   const timezone   = tz || (country && country.zones[0].tz);
 
   // Parse date
-  const [y, mo, d] = dobVal.split('-').map(Number);
+  const { y, mo, d } = dobParsed;
 
   // Parse time (default noon if blank)
   const hourVal = document.getElementById('inp-hour').value;
