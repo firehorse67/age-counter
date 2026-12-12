@@ -28,9 +28,9 @@ The app is a self-contained static file served from the `public/` directory.
 ## Technology
 
 - Vanilla HTML / CSS / JavaScript
-- Google Fonts (Roboto, loaded from CDN)
+- System font stack (no external font requests)
 - `Intl.DateTimeFormat` for accurate historical timezone conversion
 
 ## Made by
 
-[Gorey Things](https://www.goreythings.com)
+[Gorey Apps](https://goreyapps.com/)
