@@ -1,7 +1,7 @@
 {
   // Cloudflare Workers config for deploying the Age Counter as a static site.
   // `npx wrangler deploy` publishes everything in ./public as static assets;
-  // public/age-counter.html is served at /age-counter.html.
+  // public/index.html is served at the site root (e.g. https://age.goreyapps.com/).
   "name": "age-counter",
   "compatibility_date": "2026-12-12",
   "assets": {
