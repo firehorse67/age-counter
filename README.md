@@ -22,7 +22,7 @@ Open `public/index.html` in any modern browser. No installation needed.
 
 The app is a self-contained static file served from the `public/` directory.
 
-- **Any static host:** upload `public/index.html`.
+- **Any static host:** upload the contents of `public/` (`index.html` plus the favicon files).
 - **Cloudflare Workers:** `npx wrangler deploy` (configured via `wrangler.jsonc`, which serves `public/` as static assets). Connected to this repo's `main` branch for automatic builds.
 
 ## Technology
