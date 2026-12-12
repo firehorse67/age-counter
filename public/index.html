@@ -3,14 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#00361f">
   <title>Age Counter</title>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* Gorey Apps palette (matches goreyapps.com) */
+    :root {
+      --pine:   #00361f; /* header, footer, buttons */
+      --forest: #154726; /* links, hover */
+      --copper: #c66930; /* headings, focus */
+      --ink:    #111827; /* body text */
+      --muted:  #4b5563; /* secondary text */
+      --line:   #e5e7eb;
+      --wash:   #f3f4f6;
+    }
+
     body {
       font-family: 'Roboto', sans-serif;
-      background: #eceff1;
+      background: var(--wash);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -21,7 +33,7 @@
     /* ── Page header ── */
     .page-header {
       width: 100%;
-      background: linear-gradient(135deg, #283593 0%, #1565c0 100%);
+      background: var(--pine);
       color: #fff;
       text-align: center;
       padding: 40px 24px 36px;
@@ -29,8 +41,8 @@
     }
     .page-header h1 {
       font-size: 32px;
-      font-weight: 300;
-      letter-spacing: 1px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
       margin-bottom: 10px;
     }
     .page-header p {
@@ -64,7 +76,7 @@
       font-weight: 500;
       letter-spacing: 1.4px;
       text-transform: uppercase;
-      color: #283593;
+      color: var(--copper);
       margin: 28px 0 14px;
     }
     .section-label:first-child { margin-top: 0; }
@@ -78,7 +90,7 @@
       display: block;
       font-size: 11.5px;
       font-weight: 500;
-      color: #757575;
+      color: var(--muted);
       margin-bottom: 5px;
       letter-spacing: 0.3px;
     }
@@ -87,11 +99,11 @@
     .field select {
       width: 100%;
       border: none;
-      border-bottom: 2px solid #e0e0e0;
+      border-bottom: 2px solid var(--line);
       padding: 8px 0 8px;
       font-size: 16px;
       font-family: 'Roboto', sans-serif;
-      color: #212121;
+      color: var(--ink);
       background: transparent;
       outline: none;
       transition: border-color 0.2s;
@@ -108,7 +120,7 @@
     }
 
     .field input:focus,
-    .field select:focus { border-bottom-color: #283593; }
+    .field select:focus { border-bottom-color: var(--copper); }
 
     .field input.error,
     .field select.error { border-bottom-color: #c62828; }
@@ -145,7 +157,7 @@
       width: 100%;
       margin-top: 30px;
       padding: 14px;
-      background: #283593;
+      background: var(--pine);
       color: #fff;
       border: none;
       border-radius: 4px;
@@ -156,16 +168,17 @@
       text-transform: uppercase;
       cursor: pointer;
       transition: background 0.2s, box-shadow 0.2s;
-      box-shadow: 0 2px 6px rgba(40,53,147,0.35);
+      box-shadow: 0 2px 6px rgba(0,54,31,0.3);
     }
-    .btn-calc:hover { background: #1a237e; box-shadow: 0 4px 10px rgba(40,53,147,0.4); }
-    .btn-calc:active { background: #0d1a6a; }
+    .btn-calc:hover { background: var(--forest); box-shadow: 0 4px 10px rgba(0,54,31,0.35); }
+    .btn-calc:active { background: #002414; }
+    .btn-calc:focus-visible { outline: 3px solid var(--copper); outline-offset: 3px; }
 
     /* ── Results ── */
     #resultsSection { display: none; }
 
     .results-header {
-      background: linear-gradient(135deg, #283593 0%, #1565c0 100%);
+      background: var(--pine);
       color: #fff;
       padding: 32px 24px 28px;
       text-align: center;
@@ -189,8 +202,8 @@
     .age-item {
       padding: 26px 10px;
       text-align: center;
-      border-right: 1px solid #eeeeee;
-      border-bottom: 1px solid #eeeeee;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
       transition: background 0.2s;
     }
     .age-item:nth-child(1),
@@ -202,12 +215,12 @@
     .age-item:nth-child(5) { border-right: none; }
     .age-item:nth-child(4),
     .age-item:nth-child(5) { border-bottom: none; }
-    .age-item:hover        { background: #e8eaf6; }
+    .age-item:hover        { background: rgba(0,54,31,0.05); }
 
     .age-value {
       font-size: 46px;
       font-weight: 300;
-      color: #283593;
+      color: var(--pine);
       line-height: 1;
       margin-bottom: 8px;
       letter-spacing: -1px;
@@ -228,7 +241,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-top: 1px solid #eeeeee;
+      border-top: 1px solid var(--line);
     }
     .live-badge {
       font-size: 11.5px;
@@ -251,7 +264,7 @@
     .btn-back {
       background: none;
       border: none;
-      color: #283593;
+      color: var(--forest);
       font-size: 13px;
       font-family: 'Roboto', sans-serif;
       font-weight: 500;
@@ -265,11 +278,11 @@
     .page-footer {
       margin-top: 28px;
       font-size: 13px;
-      color: #90a4ae;
+      color: var(--muted);
       text-align: center;
     }
     .page-footer a {
-      color: #546e7a;
+      color: var(--forest);
       text-decoration: none;
       font-weight: 500;
     }
