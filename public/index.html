@@ -42,8 +42,9 @@
       margin-bottom: 32px;
     }
     .page-header h1 {
-      font-size: 32px;
+      font-size: 40px;
       font-weight: 700;
+      color: var(--copper);
       letter-spacing: -0.5px;
       margin-bottom: 10px;
     }
@@ -753,32 +754,36 @@ function localToUTC(year, month1, day, hour, minute, ianaTimezone) {
 /* ═══════════════════════════════════════════════
    AGE CALCULATION
 ═══════════════════════════════════════════════ */
+// Birth instant moved forward n calendar months. If the birth day doesn't exist
+// in the target month (e.g. 31st → April, 29 Feb → non-leap year), it lands on
+// that month's last day.
+function addMonthsClamped(b, n) {
+  const y   = b.getUTCFullYear();
+  const m   = b.getUTCMonth() + n;
+  const dim = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m, Math.min(b.getUTCDate(), dim), b.getUTCHours(), b.getUTCMinutes()));
+}
+
+// Counts whole months from birth, then the days/hours/minutes left over since the
+// last monthly anniversary. The remainder can never be negative (unlike plain
+// field-by-field subtraction, which gave e.g. "−2 days" for 31 Jan → 1 Mar).
 function calculateAge(birthUTC) {
   const now = new Date();
-  const b   = birthUTC;
 
-  const nowMins  = now.getUTCHours() * 60 + now.getUTCMinutes();
-  const bMins    = b.getUTCHours()   * 60 + b.getUTCMinutes();
-  let totalMins  = nowMins - bMins;
-
-  let days   = now.getUTCDate()     - b.getUTCDate();
-  let months = now.getUTCMonth()    - b.getUTCMonth();
-  let years  = now.getUTCFullYear() - b.getUTCFullYear();
-
-  if (totalMins < 0) { days--;    totalMins += 1440; }
-
-  if (days < 0) {
-    months--;
-    const prev = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0));
-    days += prev.getUTCDate();
+  let totalMonths = (now.getUTCFullYear() - birthUTC.getUTCFullYear()) * 12
+                  + (now.getUTCMonth()    - birthUTC.getUTCMonth());
+  let anniversary = addMonthsClamped(birthUTC, totalMonths);
+  while (totalMonths > 0 && anniversary > now) {
+    anniversary = addMonthsClamped(birthUTC, --totalMonths);
   }
 
-  if (months < 0) { years--; months += 12; }
-
+  const mins = Math.floor((now - anniversary) / 60000);
   return {
-    years, months, days,
-    hours:   Math.floor(totalMins / 60),
-    minutes: totalMins % 60
+    years:   Math.floor(totalMonths / 12),
+    months:  totalMonths % 12,
+    days:    Math.floor(mins / 1440),
+    hours:   Math.floor((mins % 1440) / 60),
+    minutes: mins % 60
   };
 }
 
