@@ -2,7 +2,7 @@
 
 A self-contained single-page web app that calculates exactly how old you are — in years, months, days, hours and minutes — based on your name, date, time and place of birth.
 
-**Live:** [apps.goreythings.com](https://apps.goreythings.com/age-counter.html)
+**Live:** [age.goreyapps.com](https://age.goreyapps.com/)
 
 ## Features
 
@@ -16,13 +16,13 @@ A self-contained single-page web app that calculates exactly how old you are —
 
 ## Usage
 
-Open `public/age-counter.html` in any modern browser. No installation needed.
+Open `public/index.html` in any modern browser. No installation needed.
 
 ## Deployment
 
 The app is a self-contained static file served from the `public/` directory.
 
-- **Any static host:** upload `public/age-counter.html`.
+- **Any static host:** upload `public/index.html`.
 - **Cloudflare Workers:** `npx wrangler deploy` (configured via `wrangler.jsonc`, which serves `public/` as static assets). Connected to this repo's `main` branch for automatic builds.
 
 ## Technology
